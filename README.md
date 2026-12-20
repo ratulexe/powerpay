@@ -38,12 +38,23 @@ The SQL used falls into these sublanguages:
 | `triggers.sql`   | 2 triggers: create the bill when a reading is added; mark the bill paid when fully paid |
 | `queries.sql`    | 2 views + 30 queries, each written as a question followed by its SQL |
 | `user.sql`       | The database user the web app logs in as (`eb_app`) |
+| `er-diagram.svg`, `schema-diagram.svg` | ER diagram and table diagram (shown below) |
 | `start.bat`      | Double-click to start the app and open it in the browser |
 | `server.js`      | The API used by the web page |
 | `index.html`, `style.css`, `script.js` | The web page |
 | `full-version/`  | Copy of the earlier, larger version (logins, consumer portal, image/PDF download) |
 
 ## ER diagram → tables
+
+### ER diagram
+
+![ER diagram](er-diagram.svg)
+
+### Tables (columns, data types, keys)
+
+![Table diagram](schema-diagram.svg)
+
+### How the ER diagram becomes tables
 
 | ER element | Table / implementation |
 |------------|------------------------|
