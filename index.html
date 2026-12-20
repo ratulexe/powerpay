@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PowerPay - Electricity Billing</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <span class="logo">⚡</span>
+        <div>
+            <h1>PowerPay</h1>
+            <p>Electricity Consumer &amp; Billing Management System</p>
+        </div>
+    </div>
+    <nav id="tabs">
+        <button data-page="dashboard">Dashboard</button>
+        <button data-page="consumers">Consumers</button>
+        <button data-page="readings">Meter readings</button>
+        <button data-page="bills">Bills</button>
+        <button data-page="payments">Payments</button>
+        <button data-page="complaints">Complaints</button>
+    </nav>
+</header>
+
+<div id="message"></div>
+
+<!-- Each page is drawn here by script.js -->
+<main id="page"></main>
+
+<!-- Full bill, opened from the Bills page -->
+<dialog id="bill-dialog">
+    <div id="bill-view"></div>
+    <div class="actions no-print">
+        <button onclick="window.print()">Print / Save as PDF</button>
+        <button class="secondary" onclick="document.getElementById('bill-dialog').close()">Close</button>
+    </div>
+</dialog>
+
+<script src="script.js"></script>
+</body>
+</html>

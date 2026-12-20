@@ -1,0 +1,19 @@
+{
+  "name": "powerpay-electricity-billing",
+  "version": "1.0.0",
+  "description": "Electricity Consumer & Billing Management System (DBMS project)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --watch --env-file-if-exists=.env server.js"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^4.22.3",
+    "mysql2": "^3.27.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  }
+}
