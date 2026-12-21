@@ -31,7 +31,9 @@ body {
     z-index: 30;
 }
 .brand { display: flex; align-items: center; gap: 10px; padding: 0 6px 16px; border-bottom: 1px solid var(--border); }
-.logo { font-size: 28px; }
+.logo { font-size: 30px; color: #f59e0b; font-variation-settings: "FILL" 1; }
+.bill-brand { display: flex; align-items: center; gap: 4px; }
+.bill-brand .material-symbols-outlined { color: #f59e0b; font-variation-settings: "FILL" 1; }
 h1 { margin: 0; font-size: 20px; }
 .brand p { margin: 2px 0 0; color: var(--muted); font-size: 12px; line-height: 1.3; }
 

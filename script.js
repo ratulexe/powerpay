@@ -262,7 +262,7 @@ async function openBill(id) {
         document.getElementById('bill-view').innerHTML = `
             <div class="bill">
                 <div class="bill-head">
-                    <div><h3>⚡ PowerPay Electricity</h3><small>Electricity bill</small></div>
+                    <div><h3 class="bill-brand"><span class="material-symbols-outlined" aria-hidden="true">electric_bolt</span> PowerPay Electricity</h3><small>Electricity bill</small></div>
                     <div style="text-align:right"><b>Bill #${b.bill_id}</b><br>${status(b.status)}</div>
                 </div>
                 <div class="bill-grid">
