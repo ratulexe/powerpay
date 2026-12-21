@@ -8,7 +8,36 @@
 </head>
 <body>
 
-<header>
+<!-- Login screen: covers the app until an admin or staff user signs in -->
+<section id="login-screen" class="login-screen" hidden>
+    <form id="login-form" class="login-box">
+        <div class="brand">
+            <span class="logo">⚡</span>
+            <div>
+                <h1>PowerPay</h1>
+                <p>Electricity Consumer &amp; Billing Management System</p>
+            </div>
+        </div>
+        <h2>Office login</h2>
+        <label>Username <input name="username" autocomplete="username" required autofocus></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <p id="login-error" class="login-error"></p>
+        <button>Log in</button>
+        <p class="login-hint">Demo accounts: <b>admin</b> / admin, <b>staff</b> / staff</p>
+    </form>
+</section>
+
+<!-- Top bar: shown only on small screens, holds the hamburger button -->
+<header class="topbar">
+    <button id="menu-button" class="menu-button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+    <span class="logo">⚡</span>
+    <h1>PowerPay</h1>
+</header>
+
+<!-- Sidebar with the page links -->
+<aside id="sidebar" class="sidebar">
     <div class="brand">
         <span class="logo">⚡</span>
         <div>
@@ -24,12 +53,21 @@
         <button data-page="payments">Payments</button>
         <button data-page="complaints">Complaints</button>
     </nav>
-</header>
+    <div class="user-box">
+        <span>Logged in as <b id="user-name"></b> <span id="user-role" class="role"></span></span>
+        <button id="logout-button" class="secondary small">Log out</button>
+    </div>
+</aside>
 
-<div id="message"></div>
+<!-- Dark layer behind the open menu on small screens; click it to close the menu -->
+<div id="overlay" class="overlay"></div>
 
-<!-- Each page is drawn here by script.js -->
-<main id="page"></main>
+<div class="content">
+    <div id="message"></div>
+
+    <!-- Each page is drawn here by script.js -->
+    <main id="page"></main>
+</div>
 
 <!-- Full bill, opened from the Bills page -->
 <dialog id="bill-dialog">

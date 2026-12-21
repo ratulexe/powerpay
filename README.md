@@ -81,7 +81,18 @@ The SQL used falls into these sublanguages:
 
 ## The web app
 
-There is no login: the app is an office tool for one operator. Six tabs:
+Only office users log in; there is no consumer login. Two demo accounts:
+
+| Username | Password | Can do |
+|----------|----------|--------|
+| `admin` | `admin` | Everything |
+| `staff` | `staff` | View all pages; enter meter readings, record payments, add and handle complaints. Cannot add consumers or connections, or mark bills overdue |
+
+The accounts are fixed in `server.js`. After login, the server gives the page a token, which it sends with every request.
+The server checks the token and the role for every action, so hiding a button is not the only protection.
+Restarting the server logs everyone out.
+
+Six tabs:
 
 | Tab | What it does | SQL behind it |
 |-----|--------------|---------------|

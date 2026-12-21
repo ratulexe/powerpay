@@ -3,6 +3,7 @@
 // Start with:  npm start   (database settings are read from .env)
 
 const path = require('path');
+const crypto = require('crypto');
 const express = require('express');
 const mysql = require('mysql2/promise');
 
@@ -46,6 +47,44 @@ const route = fn => async (req, res) => {
   }
 };
 
+// ---------------------------------------------------------------- Login
+// Two fixed demo accounts. There is no consumer login: only office users sign in.
+//   admin - everything
+//   staff - meter readings, payments and complaints (cannot add consumers/connections or mark overdue)
+const USERS = {
+  admin: { password: 'admin', role: 'admin' },
+  staff: { password: 'staff', role: 'staff' },
+};
+const sessions = new Map(); // token -> { username, role }. Cleared when the server restarts.
+
+app.post('/api/login', (req, res) => {
+  const { username, password } = req.body;
+  const user = USERS[username];
+  if (!user || user.password !== password) return res.status(401).json({ error: 'Wrong username or password' });
+  const token = crypto.randomUUID();
+  sessions.set(token, { username, role: user.role });
+  res.json({ token, username, role: user.role });
+});
+
+// Every other /api request needs a valid token in the header "Authorization: Bearer <token>"
+app.use('/api', (req, res, next) => {
+  const token = (req.get('Authorization') || '').replace('Bearer ', '');
+  req.user = sessions.get(token);
+  if (!req.user) return res.status(401).json({ error: 'Please log in' });
+  next();
+});
+
+app.post('/api/logout', (req, res) => {
+  sessions.delete((req.get('Authorization') || '').replace('Bearer ', ''));
+  res.json({ ok: true });
+});
+
+app.get('/api/me', (req, res) => res.json(req.user));
+
+// Put in front of a route that only the admin may use
+const adminOnly = (req, res, next) =>
+  req.user.role === 'admin' ? next() : res.status(403).json({ error: 'Only the admin can do this' });
+
 // ---------------------------------------------------------------- Dashboard
 app.get('/api/dashboard', route(async () => {
   const [totals] = await sql(`
@@ -64,7 +103,7 @@ app.get('/api/dashboard', route(async () => {
 
 // Unpaid bills past their due date become overdue with a Rs 50 late fee (added once,
 // because only 'unpaid' bills are changed)
-app.post('/api/mark-overdue', route(async () => {
+app.post('/api/mark-overdue', adminOnly, route(async () => {
   const r = await sql(`
     UPDATE Bill
        SET status = 'overdue', late_fee = 50, total_amount = total_amount + 50
@@ -96,7 +135,7 @@ app.get('/api/consumers', route(() => sql(`
    GROUP BY cn.consumer_id, cn.name, cn.phone, cn.email, a.name
    ORDER BY cn.consumer_id`)));
 
-app.post('/api/consumers', route(async req => {
+app.post('/api/consumers', adminOnly, route(async req => {
   const { name, address, phone, email, area_id } = req.body;
   const r = await sql('INSERT INTO Consumer (name, address, phone, email, area_id) VALUES (?, ?, ?, ?, ?)',
     [name, address, phone || null, email || null, area_id]);
@@ -111,7 +150,7 @@ app.get('/api/connections', route(() => sql(`
     JOIN ConnectionType ct ON ct.type_id = c.type_id
    ORDER BY c.connection_id`)));
 
-app.post('/api/connections', route(async req => {
+app.post('/api/connections', adminOnly, route(async req => {
   const { consumer_id, type_id, meter_no, sanctioned_load } = req.body;
   const r = await sql('INSERT INTO `Connection` (consumer_id, type_id, meter_no, sanctioned_load) VALUES (?, ?, ?, ?)',
     [consumer_id, type_id, meter_no, sanctioned_load]);

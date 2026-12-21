@@ -6,12 +6,15 @@ const page = document.getElementById('page');
 // ---------------------------------------------------------------- Helpers
 
 // GET from the server, or POST when data is given. Throws the server's error message.
+// The login token is sent with every request. If the server says "not logged in", show the login screen.
 async function api(url, data) {
+    const headers = { Authorization: 'Bearer ' + (sessionStorage.getItem('token') || '') };
     const options = data
-        ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }
-        : {};
+        ? { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(data) }
+        : { headers };
     const res = await fetch('/api' + url, options);
     const json = await res.json();
+    if (res.status === 401 && url !== '/login') showLogin();
     if (!res.ok) throw new Error(json.error);
     return json;
 }
@@ -102,7 +105,7 @@ pages.dashboard = async () => {
         <div class="box">
             <h2>Defaulters (consumers with overdue bills)</h2>
             <p>Unpaid bills past their due date become overdue with a ₹50 late fee.
-               <button class="small" onclick="markOverdue()">Check for overdue bills now</button></p>
+               <button class="small admin-only" onclick="markOverdue()">Check for overdue bills now</button></p>
             ${table([
                 ['Consumer', r => esc(r.consumer_name)],
                 ['Area', r => esc(r.area)],
@@ -120,7 +123,8 @@ function markOverdue() {
 pages.consumers = async () => {
     const [lists, consumers, connections] = await Promise.all([api('/lists'), api('/consumers'), api('/connections')]);
     page.innerHTML = `
-        <div class="row">
+        <div class="box staff-only">Only the admin can add consumers and connections.</div>
+        <div class="row admin-only">
             <div class="box">
                 <h2>Add consumer</h2>
                 <form onsubmit="addConsumer(event)">
@@ -402,7 +406,55 @@ async function showPage(name) {
     }
 }
 
-document.querySelectorAll('#tabs button').forEach(button =>
-    button.addEventListener('click', () => showPage(button.dataset.page)));
+// Hamburger menu (small screens): open or close the sidebar
+const menuButton = document.getElementById('menu-button');
+function setMenu(open) {
+    document.body.classList.toggle('menu-open', open);
+    menuButton.setAttribute('aria-expanded', open);
+}
+menuButton.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+document.getElementById('overlay').addEventListener('click', () => setMenu(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 
-showPage('dashboard');
+document.querySelectorAll('#tabs button').forEach(button =>
+    button.addEventListener('click', () => { setMenu(false); window.scrollTo(0, 0); showPage(button.dataset.page); }));
+
+// ---------------------------------------------------------------- Login / logout
+function showLogin() {
+    sessionStorage.removeItem('token');
+    document.getElementById('login-screen').hidden = false;
+    document.querySelector('#login-form [name=username]').focus();
+}
+
+// After login: show who is logged in, hide admin-only parts for staff, open the dashboard
+function startApp(user) {
+    document.getElementById('login-screen').hidden = true;
+    document.getElementById('user-name').textContent = user.username;
+    document.getElementById('user-role').textContent = user.role;
+    document.body.classList.toggle('role-staff', user.role !== 'admin');
+    showPage('dashboard');
+}
+
+document.getElementById('login-form').addEventListener('submit', async event => {
+    const data = formValues(event);
+    const error = document.getElementById('login-error');
+    try {
+        const user = await api('/login', data);
+        sessionStorage.setItem('token', user.token);
+        event.target.reset();
+        error.textContent = '';
+        startApp(user);
+    } catch (err) {
+        error.textContent = err.message;
+    }
+});
+
+document.getElementById('logout-button').addEventListener('click', async () => {
+    await api('/logout', {}).catch(() => {});
+    page.innerHTML = '';
+    showLogin();
+});
+
+// On page load: continue the session if this tab is already logged in, otherwise show the login screen
+if (sessionStorage.getItem('token')) api('/me').then(startApp).catch(() => {});
+else showLogin();
